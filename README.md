@@ -84,3 +84,21 @@ rspec ./spec/controllers/mails_controller_spec.rb:13 # MailsController GET send 
 ```
 
 ## アドバイス下さい。お願いしますm(__)m
+
+## 解決 (Rails 8.1 への移行時)
+
+原因は、アクション名を `send` にしたことでした。
+コントローラに `send` メソッドを定義すると、Ruby の `Object#send` を上書きしてしまいます。
+Rails は内部で `send(:index)` のようにアクションを呼ぶので、`index` まで `wrong number of arguments` で失敗していました。
+
+URL (`/mails/send`) はそのままにして、アクション名を `send_mail` にしました。
+
+```ruby:config/routes.rb
+get "mails/send", to: "mails#send_mail", as: :mails_send
+```
+
+テストは RSpec ではなく Rails 標準の minitest に移しています。
+
+```shell-session
+% bin/rails test
+```
